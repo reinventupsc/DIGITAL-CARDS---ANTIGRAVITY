@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeowPages — Interactive Digital Gift Cards &amp; Surprise Pages</title>
+  <meta name="description" content="Create heartfelt, interactive digital gift pages with wax-sealed envelopes, polaroid memories, gold scratch-off secrets, and music-box chimes. Share your surprise in one link.">
+  <meta property="og:title" content="MeowPages — Little web pages made to be kept">
+  <meta property="og:description" content="Design and send adorable interactive gift cards with wax-sealed envelopes, scratch-off notes, polaroid memories, and confetti.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FAF6F0'/%3E%3Cpath d='M14 26 L18 14 L27 22 H37 L46 14 L50 26 V46 C50 49.3 47.3 52 44 52 H20 C16.7 52 14 49.3 14 46 Z' fill='%23FFFDF9' stroke='%232B1E23' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M14 28 L32 41 L50 28' fill='none' stroke='%232B1E23' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='6.5' fill='%23D65A6F'/%3E%3Cpath d='M32 41.2 C30 39.6 28.5 38.4 28.5 36.8 C28.5 35.6 29.4 34.8 30.4 34.8 C31.1 34.8 31.7 35.2 32 35.8 C32.3 35.2 32.9 34.8 33.6 34.8 C34.6 34.8 35.5 35.6 35.5 36.8 C35.5 38.4 34 39.6 32 41.2 Z' fill='%23FFFDF9'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Subtle floating ambient confetti/petal canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" id="brand-logo" aria-label="MeowPages Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 17L9.5 7.5L16.5 13.5H23.5L30.5 7.5L34 17V30C34 32.2 32.2 34 30 34H10C7.8 34 6 32.2 6 30V17Z" fill="#FFFDF9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M6.5 18L20 27.5L33.5 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="24.5" r="5" fill="#D65A6F"/>
+            <path d="M20 26.9C18.5 25.7 17.4 24.8 17.4 23.6C17.4 22.8 18 22.2 18.8 22.2C19.3 22.2 19.7 22.5 20 22.9C20.3 22.5 20.7 22.2 21.2 22.2C22 22.2 22.6 22.8 22.6 23.6C22.6 24.8 21.5 25.7 20 26.9Z" fill="#FFFDF9"/>
+          </svg>
+        </span>
+        <span class="brand-name">MeowPages</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
+        <a href="#templates" class="nav-link" id="nav-templates">Templates</a>
+        <a href="#studio" class="nav-link" id="nav-studio">Live Studio</a>
+        <a href="#how-it-works" class="nav-link" id="nav-how">How It Works</a>
+        <a href="#stories" class="nav-link" id="nav-stories">Stories</a>
+        <a href="#faq" class="nav-link" id="nav-faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="audio-toggle-btn" aria-label="Toggle music-box chime" aria-pressed="false" title="Toggle music-box melody">
+          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V6l12-2v12"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span class="audio-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+
+        <button type="button" class="icon-btn saved-btn" id="open-saved-btn" aria-label="Open saved gifts drawer" title="Saved gifts">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="saved-count" id="saved-count" hidden>0</span>
+        </button>
+
+        <a href="#studio" class="btn btn-primary btn-sm header-cta" id="header-create-btn">Create a Gift</a>
+
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <a href="#templates" class="mobile-nav-link">Templates</a>
+        <a href="#studio" class="mobile-nav-link">Live Studio</a>
+        <a href="#how-it-works" class="mobile-nav-link">How It Works</a>
+        <a href="#stories" class="mobile-nav-link">Stories</a>
+        <a href="#faq" class="mobile-nav-link">FAQ</a>
+        <a href="#studio" class="btn btn-primary btn-block mobile-cta">Create a Gift</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Interactive digital keepsakes</p>
+          <h1 class="hero-title">Little web pages made to be <em>kept.</em></h1>
+          <p class="hero-subtitle">
+            Turn a simple message into an unforgettable unboxing moment — complete with a wax-sealed envelope, polaroid memories, gold scratch-off secrets, and confetti. Ready to share in one link.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#studio" class="btn btn-primary btn-lg" id="hero-build-btn">
+              <span>Build a Free Card</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5"/>
+              </svg>
+            </a>
+            <button type="button" class="btn btn-paper btn-lg" id="hero-demo-btn">
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="15" height="11" rx="2"/>
+                <path d="M3 5.5l7 5.5 7-5.5"/>
+              </svg>
+              <span>Open a Demo Gift</span>
+            </button>
+          </div>
+
+          <ul class="hero-notes" aria-label="Highlights">
+            <li>No sign-up needed</li>
+            <li>Opens like a real envelope</li>
+            <li>Works beautifully on every phone</li>
+          </ul>
+        </div>
+
+        <div class="hero-stage" id="hero-stage" aria-label="Interactive illustrated gift envelope preview">
+          <div class="hero-art-card" id="hero-art-card">
+            <img
+              src="assets/hero-envelope.jpg"
+              alt="A cozy watercolor cream cat peeking happily out of a wax-sealed gift envelope surrounded by dried blush flowers and stamps"
+              class="hero-art-img"
+              width="1152"
+              height="864"
+            >
+            <button type="button" class="hero-seal-hotspot" id="hero-seal-btn" aria-label="Tap the wax seal for a surprise note">
+              <span class="seal-ripple" aria-hidden="true"></span>
+              <span class="seal-hint">Tap the seal</span>
+            </button>
+          </div>
+
+          <!-- Floating tactile polaroid keepsake -->
+          <button type="button" class="floating-polaroid" id="hero-polaroid-btn" aria-label="Preview memory polaroid">
+            <img src="assets/memory-cafe.jpg" alt="Two iced lattes and a croissant by a sunlit cafe window" loading="eager">
+            <span class="polaroid-script">our Sunday spot</span>
+          </button>
+
+          <!-- Floating postage stamp badge -->
+          <div class="floating-stamp" aria-hidden="true">
+            <span class="stamp-top">AIR MAIL</span>
+            <span class="stamp-center">♥</span>
+            <span class="stamp-bottom">WITH LOVE</span>
+          </div>
+
+          <!-- Popover secret note revealed on clicking the wax seal -->
+          <div class="hero-secret-note" id="hero-secret-note" hidden>
+            <p class="note-script">“psst — you just unlocked a tiny burst of joy. ready to make one for someone special?”</p>
+            <button type="button" class="note-link" id="hero-note-open-btn">Open full gift →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Templates Gallery Section -->
+    <section class="section templates-section" id="templates">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Handcrafted templates</p>
+            <h2 class="section-title">Choose a mood, make it <em>yours.</em></h2>
+          </div>
+          <p class="section-lead">
+            Every card is illustrated like a keepsake stationery print and packed with playful interactive surprises you can preview or customize in seconds.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter templates by occasion" id="template-filters">
+          <button type="button" class="filter-pill active" role="tab" aria-selected="true" data-filter="all" id="filter-all">All Occasions</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="birthday" id="filter-birthday">Birthday</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="love" id="filter-love">Love &amp; Dates</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="friendship" id="filter-friendship">Friendship</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="celebration" id="filter-celebration">Celebrations</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-filter="sorry" id="filter-sorry">Apologies</button>
+        </div>
+
+        <div class="templates-grid" id="templates-grid" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live Gift Studio -->
+    <section class="section studio-section" id="studio">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <p class="section-eyebrow">Live gift studio</p>
+          <h2 class="section-title">Write it, seal it, preview it <em>live.</em></h2>
+          <p class="section-lead">
+            Personalize every word, swap paper palettes, upload your favorite photos, and hide a secret note under scratch-off gold foil. Your gift link works instantly.
+          </p>
+        </div>
+
+        <div class="studio-layout">
+          <!-- Left Builder Panel -->
+          <div class="studio-panel" id="studio-panel">
+            <div class="studio-tabs" role="tablist" aria-label="Gift customization tabs">
+              <button type="button" class="studio-tab active" role="tab" aria-selected="true" aria-controls="tab-story" id="tab-btn-story" data-tab="story">
+                <span class="tab-num">1</span> Story
+              </button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-look" id="tab-btn-look" data-tab="look">
+                <span class="tab-num">2</span> Look &amp; Feel
+              </button>
+              <button type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-surprises" id="tab-btn-surprises" data-tab="surprises">
+                <span class="tab-num">3</span> Surprises
+              </button>
+            </div>
+
+            <!-- Tab 1: Story -->
+            <div class="studio-tab-body active" id="tab-story" role="tabpanel" aria-labelledby="tab-btn-story">
+              <div class="field-group">
+                <label for="input-template" class="field-label">Card artwork &amp; mood</label>
+                <select id="input-template" class="field-control"></select>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="input-recipient" class="field-label">Recipient name</label>
+                  <input type="text" id="input-recipient" class="field-control" maxlength="36" placeholder="e.g. Ananya">
+                </div>
+                <div class="field-group">
+                  <label for="input-sender" class="field-label">From</label>
+                  <input type="text" id="input-sender" class="field-control" maxlength="36" placeholder="e.g. Kabir">
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="input-headline" class="field-label">Card headline</label>
+                  <input type="text" id="input-headline" class="field-control" maxlength="60" placeholder="Happy Birthday, favorite human">
+                </div>
+                <div class="field-group">
+                  <label for="input-date" class="field-label">Date stamp</label>
+                  <input type="text" id="input-date" class="field-control" maxlength="28" placeholder="December 26, 2026">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="input-message" class="field-label">Your letter</label>
+                <textarea id="input-message" class="field-control field-textarea" rows="4" maxlength="550" placeholder="Write something heartfelt, silly, or unforgettable..."></textarea>
+                <span class="field-hint" id="message-char-count">0 / 550</span>
+              </div>
+
+              <div class="field-group">
+                <label for="input-secret" class="field-label">Hidden secret note</label>
+                <input type="text" id="input-secret" class="field-control" maxlength="110" placeholder="Revealed when they scratch the gold foil or unlock it">
+              </div>
+
+              <div class="field-group">
+                <label for="input-voucher" class="field-label">Keepsake voucher (redeemable)</label>
+                <input type="text" id="input-voucher" class="field-control" maxlength="80" placeholder="One late-night ice cream & long drive, on me">
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <span class="field-label">Polaroid memories (3)</span>
+                  <button type="button" class="text-btn" id="reset-photos-btn">Reset to art</button>
+                </div>
+                <div class="memory-inputs" id="memory-inputs">
+                  <!-- Populated by app.js -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Look & Feel -->
+            <div class="studio-tab-body" id="tab-look" role="tabpanel" aria-labelledby="tab-btn-look" hidden>
+              <div class="field-group">
+                <span class="field-label">Paper &amp; ink palette</span>
+                <div class="palette-grid" id="palette-grid">
+                  <!-- Populated by app.js -->
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Typography mood</span>
+                <div class="choice-pills" id="font-mood-group">
+                  <button type="button" class="choice-pill active" data-font="editorial" id="font-editorial">Editorial Serif</button>
+                  <button type="button" class="choice-pill" data-font="handwritten" id="font-handwritten">Handwritten</button>
+                  <button type="button" class="choice-pill" data-font="clean" id="font-clean">Modern Clean</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Wax seal emblem</span>
+                <div class="seal-grid" id="seal-grid">
+                  <button type="button" class="seal-option active" data-seal="heart" id="seal-heart" aria-label="Heart seal">
+                    <span class="wax-mini">♥</span>
+                    <span>Heart</span>
+                  </button>
+                  <button type="button" class="seal-option" data-seal="star" id="seal-star" aria-label="Star seal">
+                    <span class="wax-mini">✦</span>
+                    <span>Star</span>
+                  </button>
+                  <button type="button" class="seal-option" data-seal="paw" id="seal-paw" aria-label="Paw seal">
+                    <span class="wax-mini">🐾</span>
+                    <span>Paw</span>
+                  </button>
+                  <button type="button" class="seal-option" data-seal="blossom" id="seal-blossom" aria-label="Blossom seal">
+                    <span class="wax-mini">✿</span>
+                    <span>Blossom</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Greeting ribbon</span>
+                <input type="text" id="input-ribbon" class="field-control" maxlength="28" placeholder="Special Delivery">
+              </div>
+            </div>
+
+            <!-- Tab 3: Surprises -->
+            <div class="studio-tab-body" id="tab-surprises" role="tabpanel" aria-labelledby="tab-btn-surprises" hidden>
+              <div class="field-group">
+                <span class="field-label">Interactive surprise widget</span>
+                <div class="surprise-picker" id="surprise-picker">
+                  <button type="button" class="surprise-card active" data-surprise="scratch" id="surprise-scratch">
+                    <strong>Gold Scratch-Off Foil</strong>
+                    <span>Rub away shimmering foil to uncover your secret note.</span>
+                  </button>
+                  <button type="button" class="surprise-card" data-surprise="candles" id="surprise-candles">
+                    <strong>Wish &amp; Blow Candles</strong>
+                    <span>Tap each flickering candle to puff it out &amp; burst confetti.</span>
+                  </button>
+                  <button type="button" class="surprise-card" data-surprise="dateask" id="surprise-dateask">
+                    <strong>Playful “Yes / Maybe?”</strong>
+                    <span>A cheeky date or forgiveness question where “No” shyly hops away.</span>
+                  </button>
+                  <button type="button" class="surprise-card" data-surprise="hug" id="surprise-hug">
+                    <strong>Warm Hug Meter</strong>
+                    <span>Tap &amp; hold to charge up a cozy 100% digital hug.</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="input-ask-question" class="field-label">Playful question prompt</label>
+                <input type="text" id="input-ask-question" class="field-control" maxlength="70" placeholder="Will you go on a cozy coffee date with me?">
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-row" for="toggle-confetti">
+                  <span>
+                    <strong>Confetti celebration</strong>
+                    <small>Float warm paper petals when the envelope opens</small>
+                  </span>
+                  <input type="checkbox" id="toggle-confetti" checked>
+                </label>
+
+                <label class="toggle-row" for="toggle-chime">
+                  <span>
+                    <strong>Music-box chime</strong>
+                    <small>Play a soft lullaby chime on seal reveal</small>
+                  </span>
+                  <input type="checkbox" id="toggle-chime" checked>
+                </label>
+
+                <label class="toggle-row" for="toggle-lock">
+                  <span>
+                    <strong>Add an inside-joke passcode</strong>
+                    <small>Make them guess a cute clue before unsealing</small>
+                  </span>
+                  <input type="checkbox" id="toggle-lock">
+                </label>
+              </div>
+
+              <div class="lock-fields" id="lock-fields" hidden>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label for="input-lock-clue" class="field-label">Clue for them</label>
+                    <input type="text" id="input-lock-clue" class="field-control" maxlength="60" placeholder="e.g. Where we first met">
+                  </div>
+                  <div class="field-group">
+                    <label for="input-lock-answer" class="field-label">Secret word</label>
+                    <input type="text" id="input-lock-answer" class="field-control" maxlength="24" placeholder="e.g. cafe">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Studio Action Footer -->
+            <div class="studio-footer-actions">
+              <button type="button" class="btn btn-primary" id="studio-share-btn">
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="15" cy="4.5" r="2.2"/>
+                  <circle cx="5" cy="10" r="2.2"/>
+                  <circle cx="15" cy="15.5" r="2.2"/>
+                  <path d="M7 9l6-3.4M7 11l6 3.4"/>
+                </svg>
+                <span>Get Share Link</span>
+              </button>
+              <button type="button" class="btn btn-paper" id="studio-save-btn">Save Draft</button>
+              <button type="button" class="btn btn-ghost" id="studio-download-btn">Download PNG</button>
+            </div>
+          </div>
+
+          <!-- Right Live Preview Column -->
+          <div class="studio-preview-col">
+            <div class="preview-toolbar">
+              <span class="preview-status">Live Preview</span>
+              <div class="preview-mode-switch" role="group" aria-label="Preview view mode">
+                <button type="button" class="mode-btn active" data-view="phone" id="preview-mode-phone">Envelope</button>
+                <button type="button" class="mode-btn" data-view="letter" id="preview-mode-letter">Inside Card</button>
+              </div>
+              <button type="button" class="text-btn" id="studio-fullscreen-btn">Open Full Screen ↗</button>
+            </div>
+
+            <div class="preview-device" id="preview-device">
+              <div class="device-notch" aria-hidden="true"></div>
+              <div class="preview-viewport" id="studio-preview-viewport">
+                <!-- Dynamically rendered live gift preview -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="section how-section" id="how-it-works">
+      <div class="container">
+        <div class="section-head section-head-center">
+          <p class="section-eyebrow">Simple as folding a note</p>
+          <h2 class="section-title">From blank thought to <em>big smile.</em></h2>
+        </div>
+
+        <div class="steps-row">
+          <article class="step-item">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Pick a keepsake mood</h3>
+            <p class="step-desc">Start with a hand-painted watercolor template for birthdays, anniversaries, apologies, or random sunny Tuesdays.</p>
+          </article>
+          <article class="step-item">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Tuck in your surprises</h3>
+            <p class="step-desc">Drop in polaroid memories, add a gold scratch-off secret, pick a wax seal, or lock it with an inside-joke clue.</p>
+          </article>
+          <article class="step-item">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Send one magic link</h3>
+            <p class="step-desc">Share over WhatsApp, Instagram DM, or email. They tap the seal on any phone — no downloads, no accounts.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recipient Stories Section -->
+    <section class="section stories-section" id="stories">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Notes from the heart</p>
+            <h2 class="section-title">Little moments people <em>saved.</em></h2>
+          </div>
+          <p class="section-lead">Real reactions from friends, partners, and siblings who opened a link expecting a text and got a tiny world instead.</p>
+        </div>
+
+        <div class="stories-grid">
+          <figure class="story-note story-tilt-left">
+            <blockquote class="story-quote">“I made a rooftop anniversary card with our first cafe photo and a scratch-off voucher for Goa. He literally called me crying before finishing the letter.”</blockquote>
+            <figcaption class="story-author">
+              <span class="author-initials">MR</span>
+              <span>
+                <strong>Meera &amp; Rohan</strong>
+                <small>Anniversary Keepsake · Mumbai</small>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure class="story-note story-tilt-center">
+            <blockquote class="story-quote">“Sending a tiny kitten apology card with the dodging ‘still mad’ button worked in under ten seconds. Way better than a paragraph on WhatsApp.”</blockquote>
+            <figcaption class="story-author">
+              <span class="author-initials">DV</span>
+              <span>
+                <strong>Dev Verma</strong>
+                <small>Little Daisy Apology · Bengaluru</small>
+              </span>
+            </figcaption>
+          </figure>
+
+          <figure class="story-note story-tilt-right">
+            <blockquote class="story-quote">“My sister lives in London and blew out the birthday candles on her phone while we were on video call. We saved the PNG keepsake too.”</blockquote>
+            <figcaption class="story-author">
+              <span class="author-initials">AS</span>
+              <span>
+                <strong>Ananya Sen</strong>
+                <small>Strawberry Cake Card · Kolkata</small>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-container">
+        <div class="section-head section-head-center">
+          <p class="section-eyebrow">Good to know</p>
+          <h2 class="section-title">A few quiet <em>answers.</em></h2>
+        </div>
+
+        <div class="faq-list" id="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" id="faq-btn-1" aria-controls="faq-panel-1">
+              <span>Is MeowPages really free to create and preview?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-panel-1" hidden>
+              <p>Yes! Every illustrated template, envelope opening animation, gold scratch-off card, candle interaction, PNG keepsake download, and shareable gift link works right here for free with zero sign-up required.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" id="faq-btn-2" aria-controls="faq-panel-2">
+              <span>How does my recipient open the gift link?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-panel-2" hidden>
+              <p>When you click “Get Share Link,” your custom letter, palette, wax seal, secret note, voucher, and surprise widget are packed right into the link URL. When they tap it on any phone or laptop, the sealed envelope opens immediately.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" id="faq-btn-3" aria-controls="faq-panel-3">
+              <span>Can I add my own photos to the polaroid slots?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-panel-3" hidden>
+              <p>You can upload photos directly from your phone or computer inside the Story tab. Uploaded photos stay right in your browser for live preview, saved drafts, and downloadable keepsake PNGs (share links keep the illustrated scenes so the link stays short and instant to send).</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" id="faq-btn-4" aria-controls="faq-panel-4">
+              <span>Where are my saved drafts stored?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-panel-4" hidden>
+              <p>Everything you save lives privately in your own browser’s local storage under the bookmark icon in the top bar — we never send your private love letters or inside jokes to an external database.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" id="faq-btn-5" aria-controls="faq-panel-5">
+              <span>Can I save the finished card as an image to print or post?</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" id="faq-panel-5" hidden>
+              <p>Click “Download PNG” in the Live Studio anytime to export a crisp, high-resolution stationery keepsake featuring your illustration, headline, handwritten message, date stamp, and signature.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA Banner -->
+    <section class="section closing-cta-section">
+      <div class="container">
+        <div class="closing-cta-card">
+          <p class="section-eyebrow">Ready when you are</p>
+          <h2 class="closing-title">Make someone’s favorite link of the <em>year.</em></h2>
+          <p class="closing-copy">Takes about two minutes to write. Stays sweet forever.</p>
+          <div class="closing-actions">
+            <a href="#studio" class="btn btn-primary btn-lg" id="closing-build-btn">Start Crafting Free</a>
+            <button type="button" class="btn btn-paper btn-lg" id="closing-demo-btn">Preview Demo Envelope</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Refined Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand-col">
+        <a href="#top" class="brand footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 17L9.5 7.5L16.5 13.5H23.5L30.5 7.5L34 17V30C34 32.2 32.2 34 30 34H10C7.8 34 6 32.2 6 30V17Z" fill="#FFFDF9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M6.5 18L20 27.5L33.5 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20" cy="24.5" r="5" fill="#D65A6F"/>
+              <path d="M20 26.9C18.5 25.7 17.4 24.8 17.4 23.6C17.4 22.8 18 22.2 18.8 22.2C19.3 22.2 19.7 22.5 20 22.9C20.3 22.5 20.7 22.2 21.2 22.2C22 22.2 22.6 22.8 22.6 23.6C22.6 24.8 21.5 25.7 20 26.9Z" fill="#FFFDF9"/>
+            </svg>
+          </span>
+          <span class="brand-name">MeowPages</span>
+        </a>
+        <p class="footer-tagline">Playful, wax-sealed digital gift pages made for birthdays, late-night confessions, quiet apologies, and everyday love.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="#templates">Templates</a></li>
+          <li><a href="#studio">Live Gift Studio</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Occasions</h3>
+        <ul>
+          <li><a href="#templates" data-quick-filter="birthday">Birthday Cards</a></li>
+          <li><a href="#templates" data-quick-filter="love">Love &amp; Dates</a></li>
+          <li><a href="#templates" data-quick-filter="friendship">Best Friends</a></li>
+          <li><a href="#templates" data-quick-filter="sorry">Sweet Apologies</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Your Keepsakes</h3>
+        <ul>
+          <li><button type="button" class="footer-link-btn" id="footer-saved-btn">Open Saved Drafts</button></li>
+          <li><button type="button" class="footer-link-btn" id="footer-demo-btn">Play Demo Gift</button></li>
+          <li><button type="button" class="footer-link-btn" id="footer-chime-btn">Toggle Music-Box</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>Crafted with warm paper &amp; care — MeowPages Digital Gift Studio</p>
+      <p>All custom drafts stay privately on your device.</p>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Interactive Gift Unboxing Modal -->
+  <div class="modal-backdrop" id="gift-player-modal" role="dialog" aria-modal="true" aria-labelledby="player-modal-title" hidden>
+    <div class="player-topbar">
+      <span class="player-label" id="player-modal-title">Special Gift Delivery</span>
+      <div class="player-top-actions">
+        <button type="button" class="player-pill-btn" id="player-replay-btn">Replay Envelope</button>
+        <button type="button" class="player-pill-btn" id="player-customize-btn">Customize</button>
+        <button type="button" class="player-close-btn" id="player-close-btn" aria-label="Close gift preview">×</button>
+      </div>
+    </div>
+
+    <div class="player-stage" id="player-stage">
+      <!-- Populated dynamically with the 3D envelope & unfolded keepsake card -->
+    </div>
+  </div>
+
+  <!-- Shareable Link Modal -->
+  <div class="modal-backdrop modal-backdrop-center" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <p class="section-eyebrow">Sealed &amp; ready</p>
+          <h3 id="share-modal-title" class="dialog-title">Your gift link is ready.</h3>
+        </div>
+        <button type="button" class="dialog-close" id="share-close-btn" aria-label="Close share dialog">×</button>
+      </div>
+      <p class="dialog-copy">Send this link to anyone — when they tap it, the wax-sealed envelope opens straight into your surprise page.</p>
+      <div class="share-url-row">
+        <input type="text" id="share-url-input" class="field-control share-url-input" readonly aria-label="Shareable gift URL">
+        <button type="button" class="btn btn-primary" id="copy-share-url-btn">Copy Link</button>
+      </div>
+      <p class="share-note" id="share-photo-note" hidden>Note: Custom uploaded photos are stored only in your browser for privacy and PNG export; the shared link uses the matching watercolor memory scenes so it stays compact.</p>
+      <div class="share-quick-row">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-paper btn-sm" id="share-whatsapp-btn">Send on WhatsApp</a>
+        <a href="#" class="btn btn-paper btn-sm" id="share-email-btn">Send by Email</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="share-open-btn">Test Link Now ↗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Drafts Drawer -->
+  <div class="drawer-backdrop" id="saved-drawer-backdrop" hidden>
+    <aside class="saved-drawer" id="saved-drawer" role="dialog" aria-modal="true" aria-labelledby="saved-drawer-title">
+      <div class="drawer-head">
+        <div>
+          <p class="section-eyebrow">Local keepsakes</p>
+          <h3 id="saved-drawer-title" class="dialog-title">Saved Drafts</h3>
+        </div>
+        <button type="button" class="dialog-close" id="saved-close-btn" aria-label="Close saved drafts drawer">×</button>
+      </div>
+      <div class="saved-list" id="saved-list">
+        <!-- Populated by app.js -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
